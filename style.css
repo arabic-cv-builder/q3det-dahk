@@ -130,8 +130,10 @@ footer a:hover{text-decoration:underline}
 }
 .toast.show{opacity:1;transform:none}
 @media(max-width:430px){
+  .top .row{flex-wrap:wrap;gap:8px;padding:8px 0 10px}
   .brand{font-size:1.12rem}
-  .lucky{padding:10px;font-size:.8rem}
+  .lucky{order:2;margin-inline-start:auto;padding:8px 12px;font-size:.8rem}
+  .search{order:3;flex:1 1 100%}
   .search input{padding:10px 34px 10px 10px;font-size:.92rem}
   .quote{font-size:1.14rem}
   .era small{font-size:.64rem}
