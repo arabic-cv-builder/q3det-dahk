@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قعدة ضحك — إفيهات الفنانين المصريين، مكتوبة ومنسوبة</title>
+<meta name="description" content="أشهر إفيهات ونكت الفنانين المصريين، مكتوبة بالعامية ومنسوبة لأعمالها، مرتّبة بالعصور من الرواد لحد الجيل الجديد. دوّر، اختار فنان، وشارك الإفيه كارت على واتساب.">
+<meta name="theme-color" content="#FDF8F0">
+<meta property="og:title" content="قعدة ضحك — إفيهات الفنانين المصريين">
+<meta property="og:description" content="إفيهات الفنانين المصريين مكتوبة ومنسوبة لأعمالها، من الرواد لحد الجيل الجديد.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23B45309'/%3E%3Ccircle cx='22' cy='26' r='4' fill='%23FDF8F0'/%3E%3Ccircle cx='42' cy='26' r='4' fill='%23FDF8F0'/%3E%3Cpath d='M20 38q12 12 24 0' stroke='%23FDF8F0' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div class="brand">قعدة <b>ضحك</b></div>
+      <div class="search">
+        <input id="q" type="search" placeholder="دوّر على إفيه أو فنان…" autocomplete="off" aria-label="بحث في الإفيهات">
+        <span class="mag" aria-hidden="true">⌕</span>
+      </div>
+      <button class="lucky" id="lucky" type="button">نكتة عشوائية</button>
+    </div>
+  </div>
+</header>
+
+<nav class="eras" aria-label="العصور">
+  <div class="wrap">
+    <div class="scroll" id="eraChips" role="tablist"></div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="artists" id="artistChips" aria-label="الفنانين"></div>
+  <div id="list"></div>
+  <p class="empty" id="empty" hidden>مفيش نتايج.. جرّب كلمة تانية أو اختار عصر مختلف.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>إزاي بنجمع الإفيهات؟</strong> كل إفيه مكتوب زي ما اتقال في العمل، وجنبه اسم العمل والسنة. اللي مش عارفين العمل اللي اتقالت فيه بشكل مؤكد، مكتوب عليه <strong>«منسوبة»</strong>، ومش بنقدّمه كأنه مؤكد. مفيش صور ولا فيديو ولا مقاطع، نص بس.</p>
+    <p>كل فنان متحط في العصر اللي اشتهر فيه، والعصور مرتّبة من الأقدم للأحدث.</p>
+    <p>من المصادر اللي اتعمَل عليها: <a href="https://lite.almasryalyoum.com/lists/82360/" rel="nofollow noopener" target="_blank">المصري لايت</a> · <a href="https://www.filfan.com/galleries/19201" rel="nofollow noopener" target="_blank">في الفن</a> · <a href="https://gate.ahram.org.eg/News/4294326.aspx" rel="nofollow noopener" target="_blank">بوابة الأهرام</a> · <a href="https://www.elwatannews.com/news/details/2490030" rel="nofollow noopener" target="_blank">الوطن</a> · <a href="https://darelhilal.com/News/798401.aspx" rel="nofollow noopener" target="_blank">دار الهلال</a> · <a href="https://www.sayidaty.net/node/1224001" rel="nofollow noopener" target="_blank">سيدتي</a></p>
+    <p id="stat" style="opacity:.8"></p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="sheet">
+    <div class="head">
+      <h3 id="modalTitle">كارت الإفيه</h3>
+      <button class="close" type="button" data-close aria-label="إغلاق">×</button>
+    </div>
+    <canvas id="cardCanvas" width="1080" height="1350" aria-label="معاينة كارت المشاركة"></canvas>
+    <div class="acts">
+      <button class="btn pri" id="btnDownload" type="button">حمّل الصورة</button>
+      <button class="btn" id="btnShareNative" type="button">شارك</button>
+      <button class="btn" id="btnCopyText" type="button">انسخ النص</button>
+      <button class="btn" id="btnCopyLink" type="button">انسخ اللينك</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="jokes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
