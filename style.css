@@ -100,6 +100,14 @@ main{padding-bottom:40px}
 .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:auto}
 .tag{background:#FBF3E7;border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:#8A5A2B}
 .tag.att{background:#FEF2F2;border-color:#FBD5D5;color:#B91C1C;font-weight:700}
+button.tag.wtag{font:inherit;font-size:.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+button.tag.wtag:hover{background:#F6EAD9;border-color:#D9C6A6}
+button.tag.wtag .info{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;
+  border-radius:50%;border:1px solid currentColor;font-family:Tahoma,Arial,sans-serif;font-size:.6rem;
+  font-weight:700;line-height:1;opacity:.55}
+.sheet.work{max-width:380px}
+.wkrow{margin:0 0 8px;font-size:.9rem;color:var(--ink);line-height:1.8}
+.wkrow:last-of-type{margin-bottom:0}
 .yr{color:var(--muted)}
 .acts{display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #F5EEE2}
 .btn{
