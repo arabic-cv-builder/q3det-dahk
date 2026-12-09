@@ -43,8 +43,11 @@
 <footer>
   <div class="wrap">
     <p><strong>إزاي بنجمع الإفيهات؟</strong> كل إفيه مكتوب زي ما اتقال في العمل، وجنبه اسم العمل والسنة. اللي مش عارفين العمل اللي اتقالت فيه بشكل مؤكد، مكتوب عليه <strong>«منسوبة»</strong>، ومش بنقدّمه كأنه مؤكد. مفيش صور ولا فيديو ولا مقاطع، نص بس.</p>
+    <p><strong>وزرار اللقطة؟</strong> جنب كل إفيه زرار «شوف اللقطة» بيفتح يوتيوب على جملة الإفيه واسم الفنان، عشان توصلك للّقطة نفسها. ولو اللقطة نفسها معروف لينكها بنحطّه مباشر. مفيش مقاطع أو صور مدمجة في الموقع، نص بس.</p>
+    <p>اضغط على اسم أي فنان هيطلعلك كارت صغير بنبذة عنه وسنة ميلاده، ولينك لصفحته على ويكيبيديا العربية لو موجودة.</p>
     <p>كل فنان متحط في العصر اللي اشتهر فيه، والعصور مرتّبة من الأقدم للأحدث.</p>
     <p>من المصادر اللي اتعمَل عليها: <a href="https://lite.almasryalyoum.com/lists/82360/" rel="nofollow noopener" target="_blank">المصري لايت</a> · <a href="https://www.filfan.com/galleries/19201" rel="nofollow noopener" target="_blank">في الفن</a> · <a href="https://gate.ahram.org.eg/News/4294326.aspx" rel="nofollow noopener" target="_blank">بوابة الأهرام</a> · <a href="https://www.elwatannews.com/news/details/2490030" rel="nofollow noopener" target="_blank">الوطن</a> · <a href="https://darelhilal.com/News/798401.aspx" rel="nofollow noopener" target="_blank">دار الهلال</a> · <a href="https://www.sayidaty.net/node/1224001" rel="nofollow noopener" target="_blank">سيدتي</a></p>
+    <p id="counters" class="counters" hidden>زيارات الموقع: <b id="cVisits">—</b> · مرات المشاركة: <b id="cShares">—</b> · ضغطات «شوف اللقطة»: <b id="cClicks">—</b></p>
     <p id="stat" style="opacity:.8"></p>
   </div>
 </footer>
@@ -56,11 +59,27 @@
       <button class="close" type="button" data-close aria-label="إغلاق">×</button>
     </div>
     <canvas id="cardCanvas" width="1080" height="1350" aria-label="معاينة كارت المشاركة"></canvas>
+    <a class="btn yt wide" id="modalYt" href="#" target="_blank" rel="noopener noreferrer">شوف اللقطة على يوتيوب ↗</a>
     <div class="acts">
       <button class="btn pri" id="btnDownload" type="button">حمّل الصورة</button>
       <button class="btn" id="btnShareNative" type="button">شارك</button>
       <button class="btn" id="btnCopyText" type="button">انسخ النص</button>
       <button class="btn" id="btnCopyLink" type="button">انسخ اللينك</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="artistModal" hidden role="dialog" aria-modal="true" aria-labelledby="artName">
+  <div class="sheet art">
+    <div class="head">
+      <h3 id="artName">—</h3>
+      <button class="close" type="button" data-artclose aria-label="إغلاق">×</button>
+    </div>
+    <p class="artmeta" id="artMeta"></p>
+    <p class="artbio" id="artBio"></p>
+    <div class="acts">
+      <button class="btn pri" id="artFilter" type="button" data-go="">شوف إفيهاته</button>
+      <a class="btn" id="artWiki" href="#" target="_blank" rel="noopener noreferrer" hidden>ويكيبيديا ↗</a>
     </div>
   </div>
 </div>
