@@ -136,6 +136,15 @@ footer a:hover{text-decoration:underline}
 .artmeta{margin:0 0 10px;font-size:.78rem;color:var(--muted)}
 .artbio{margin:0;font-size:.95rem;line-height:1.9;color:var(--ink)}
 .counters{margin:14px 0 0;font-size:.8rem;color:var(--muted)}
+.vote{margin-inline-start:auto;display:inline-flex;align-items:center;gap:5px;background:#fff;
+  border:1px solid var(--line);border-radius:999px;padding:2px 9px;font:inherit;font-size:.76rem;
+  color:#B91C1C;cursor:pointer}
+.vote .hh{font-size:.82rem;line-height:1}
+.vote:hover{border-color:#B91C1C;background:#FEF2F2}
+.vote.on{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.btn.wa{color:#128C4B;border-color:#CDEBD9}
+.btn.wa:hover{background:#F0FBF4;border-color:#128C4B;color:#128C4B}
+.counters a{color:#B45309;text-decoration:none}
 .counters b{color:var(--ink);font-weight:700}
 .sheet.art .acts{margin-top:14px}
 .close{border:0;background:transparent;font-size:1.5rem;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
