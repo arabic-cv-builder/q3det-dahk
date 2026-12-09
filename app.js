@@ -49,6 +49,59 @@
     var q = artistOf(j).name + " " + line;
     return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
   }
+  function shareUrl(i) { return location.href.split("#")[0] + "#j" + i; }
+  function waLink(j, i) {
+    var txt = "«" + j.q + "»\n— " + artistOf(j).name + "\n" + shareUrl(i);
+    return "https://wa.me/?text=" + encodeURIComponent(txt);
+  }
+
+  /* ---------- تصويت ---------- */
+  function hash36(str) {
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) { h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; }
+    return h.toString(36);
+  }
+  function voteKey(j) { return "v_" + j.a + "_" + hash36(norm(j.q)); }
+  var voteCache = {}, voteQueue = [], voteBusy = 0;
+  function fetchVote(i, cb) {
+    var k = voteKey(JOKES[i]);
+    if (voteCache[k] != null) { cb(voteCache[k]); return; }
+    voteQueue.push({ k: k, cb: cb });
+    drainVotes();
+  }
+  function drainVotes() {
+    while (voteBusy < 4 && voteQueue.length) {
+      (function (it) {
+        voteBusy++;
+        fetch(CNT + "get/" + NS + "/" + it.k, { cache: "no-store" })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) {
+            var v = (x.d && typeof x.d.value === "number") ? x.d.value : 0;
+            voteCache[it.k] = v;
+            if (it.cb) it.cb(v);
+          })
+          .catch(function () {})
+          .then(function () { voteBusy--; drainVotes(); });
+      })(voteQueue.shift());
+    }
+  }
+  function doVote(i, btn) {
+    var j = JOKES[i], k = voteKey(j), vn = btn.querySelector(".vn");
+    var voted = false;
+    try { voted = localStorage.getItem("qd_" + k) === "1"; } catch (e) {}
+    if (voted) { toast("انت صوّتت للإفيه ده قبل كدة"); return; }
+    btn.classList.add("on");
+    fetch(CNT + "hit/" + NS + "/" + k, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var v = (d && typeof d.value === "number") ? d.value : null;
+        if (v != null) { voteCache[k] = v; if (vn) vn.textContent = v; }
+        try { localStorage.setItem("qd_" + k, "1"); } catch (e) {}
+        toast("تم التصويت");
+      })
+      .catch(function () { btn.classList.remove("on"); toast("التصويت مش شغال دلوقتي"); });
+  }
+
   function countBy(fn) {
     var m = {};
     JOKES.forEach(function (j) { var k = fn(j); if (k) m[k] = (m[k] || 0) + 1; });
@@ -63,10 +116,12 @@
   var CNT = "https://abacus.jasoncameron.dev/", NS = "q3det-dahk";
   function bump(kind, key, el) {
     fetch(CNT + kind + "/" + NS + "/" + key, { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || typeof d.value !== "number" || !el) return;
-        $(el).textContent = d.value;
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!el) return;
+        var v = (x.d && typeof x.d.value === "number") ? x.d.value : (x.ok ? null : 0);
+        if (v === null) return;
+        $(el).textContent = v;
         $("counters").hidden = false;
       })
       .catch(function () { /* الخدمة مش رادة */ });
@@ -108,6 +163,15 @@
   }
 
   /* ---------- القائمة ---------- */
+  var vio = (typeof IntersectionObserver !== "undefined") ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      vio.unobserve(en.target);
+      var b = en.target, i = +b.getAttribute("data-vote");
+      fetchVote(i, function (v) { var vn = b.querySelector(".vn"); if (vn) vn.textContent = v; });
+    });
+  }, { rootMargin: "250px" }) : null;
+
   function matches(j) {
     if (state.artist !== "all" && j.a !== state.artist) return false;
     var e = artistOf(j).era;
@@ -127,11 +191,14 @@
         '<span class="dot"></span>' + esc(a.name) + '<span class="info">i</span></button>' +
       (j.c ? '<p class="ctx">' + esc(j.c) + '</p>' : '') +
       '<p class="quote">' + esc(j.q).replace(/\n/g, "<br>") + '</p>' +
-      '<div class="meta">' + meta + '</div>' +
+      '<div class="meta">' + meta +
+        '<button class="vote" type="button" data-vote="' + i + '" aria-label="صوّت للإفيه">' +
+          '<span class="hh">♥</span><span class="vn">—</span></button>' +
+      '</div>' +
       '<div class="acts">' +
         '<button class="btn pri grow" data-share="' + i + '">شارك الإفيه</button>' +
+        '<a class="btn wa" href="' + esc(waLink(j, i)) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
         '<a class="btn yt" href="' + esc(ytLink(j)) + '" target="_blank" rel="noopener noreferrer">شوف اللقطة</a>' +
-        '<button class="btn" data-copy="' + i + '">انسخ</button>' +
       '</div></article>';
   }
 
@@ -154,6 +221,14 @@
     });
     list.innerHTML = html;
     empty.hidden = visible.length > 0;
+    var vbs = list.querySelectorAll(".vote");
+    if (vio) { Array.prototype.forEach.call(vbs, function (b) { vio.observe(b); }); }
+    else {
+      Array.prototype.forEach.call(vbs, function (b) {
+        var i = +b.getAttribute("data-vote");
+        fetchVote(i, function (v) { var vn = b.querySelector(".vn"); if (vn) vn.textContent = v; });
+      });
+    }
   }
 
   /* ---------- كارت المشاركة (canvas) ---------- */
@@ -313,6 +388,7 @@
     if (a.wiki) { w.href = wikiUrl(a); w.hidden = false; }
     else { w.hidden = true; w.removeAttribute("href"); }
     $("artFilter").setAttribute("data-go", a.id);
+    $("artPage").href = "artist/" + a.id + ".html";
     $("artistModal").hidden = false;
     document.body.style.overflow = "hidden";
   }
@@ -348,6 +424,9 @@
 
   list.addEventListener("click", function (ev) {
     if (ev.target.closest("a.yt")) { bump("hit", "clicks", "cClicks"); }
+    if (ev.target.closest("a.wa")) { bump("hit", "shares", "cShares"); }
+    var vb = ev.target.closest("[data-vote]");
+    if (vb) { doVote(+vb.getAttribute("data-vote"), vb); return; }
     var w = ev.target.closest("[data-artinfo]"),
         s = ev.target.closest("[data-share]"), c = ev.target.closest("[data-copy]");
     if (w) { openArtist(w.getAttribute("data-artinfo")); }
