@@ -121,6 +121,13 @@ button.tag.wtag .info{display:inline-flex;align-items:center;justify-content:cen
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
 .btn.yt{color:#B91C1C;border-color:#F0D7D3}
 .btn.yt:hover{background:#FEF2F2;border-color:#B91C1C;color:#B91C1C}
+.btn.yt.work{color:#7C2D12;border-color:#EADFCB}
+.btn.yt.work:hover{background:#FBF3E7;border-color:#B45309;color:#B45309}
+.btn.yt2{color:#57534E;border-color:#E7E0D5;font-size:.86rem}
+.btn.yt2:hover{background:#FAF6EF;border-color:#B45309;color:#B45309}
+.btn.yt.search{color:#57534E;border-style:dashed;border-color:#D9CFC0}
+.btn.yt.search:hover{background:#FAF6EF;border-color:#B45309;color:#B45309}
+.btn.yt.clip{background:#FEF2F2;border-color:#F3C7C1;font-weight:700}
 .sheet .btn.wide{width:100%;margin-top:8px;padding:11px 12px;grid-column:1/-1}
 
 /* ---------- misc ---------- */
