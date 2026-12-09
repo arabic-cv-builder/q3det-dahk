@@ -57,6 +57,21 @@
   var perArtist = countBy(function (j) { return j.a; });
   var perEra = countBy(function (j) { return artistOf(j).era; });
 
+  /* ---------- العدادات ----------
+     Abacus (abacus.jasoncameron.dev): خدمة عد مجانية على Cloudflare، من غير سيرفر
+     ولا مفتاح ولا تسجيل. لو الخدمة وقعت، العداد بيختفي بهدوء والموقع بيفضل شغال. */
+  var CNT = "https://abacus.jasoncameron.dev/", NS = "q3det-dahk";
+  function bump(kind, key, el) {
+    fetch(CNT + kind + "/" + NS + "/" + key, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || typeof d.value !== "number" || !el) return;
+        $(el).textContent = d.value;
+        $("counters").hidden = false;
+      })
+      .catch(function () { /* الخدمة مش رادة */ });
+  }
+
   var toastTimer;
   function toast(msg) {
     var t = $("toast");
@@ -254,6 +269,7 @@
   }
 
   function download() {
+    bump("hit", "shares", "cShares");
     var cv = $("cardCanvas");
     var name = "q3det-dahk-" + (current != null ? current + 1 : "card") + ".png";
     cv.toBlob(function (blob) {
@@ -268,6 +284,7 @@
   }
 
   function shareNative() {
+    bump("hit", "shares", "cShares");
     var cv = $("cardCanvas");
     cv.toBlob(function (blob) {
       var file = new File([blob], "q3det-dahk.png", { type: "image/png" });
@@ -330,6 +347,7 @@
   });
 
   list.addEventListener("click", function (ev) {
+    if (ev.target.closest("a.yt")) { bump("hit", "clicks", "cClicks"); }
     var w = ev.target.closest("[data-artinfo]"),
         s = ev.target.closest("[data-share]"), c = ev.target.closest("[data-copy]");
     if (w) { openArtist(w.getAttribute("data-artinfo")); }
@@ -366,8 +384,9 @@
   });
   $("btnDownload").addEventListener("click", download);
   $("btnShareNative").addEventListener("click", shareNative);
+  $("modalYt").addEventListener("click", function () { bump("hit", "clicks", "cClicks"); });
   $("btnCopyText").addEventListener("click", function () {
-    if (current != null) copyText(jokeText(JOKES[current]), "نص الإفيه اتنسخ");
+    if (current != null) { bump("hit", "shares", "cShares"); copyText(jokeText(JOKES[current]), "نص الإفيه اتنسخ"); }
   });
   $("btnCopyLink").addEventListener("click", function () {
     if (current != null) {
@@ -405,6 +424,12 @@
   window.addEventListener("resize", syncHeights);
 
   /* ---------- تشغيل ---------- */
+  var seen = false;
+  try { seen = !!sessionStorage.getItem("qd_v"); if (!seen) sessionStorage.setItem("qd_v", "1"); } catch (e) {}
+  bump(seen ? "get" : "hit", "visits", "cVisits");
+  bump("get", "shares", "cShares");
+  bump("get", "clicks", "cClicks");
+
   $("stat").textContent = JOKES.length + " إفيه · " + ARTISTS.length + " فنان · " + ERAS.length + " عصور";
   render();
   syncHeights();
