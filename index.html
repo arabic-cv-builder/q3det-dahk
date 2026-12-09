@@ -44,6 +44,7 @@
   <div class="wrap">
     <p><strong>إزاي بنجمع الإفيهات؟</strong> كل إفيه مكتوب زي ما اتقال في العمل، وجنبه اسم العمل والسنة. اللي مش عارفين العمل اللي اتقالت فيه بشكل مؤكد، مكتوب عليه <strong>«منسوبة»</strong>، ومش بنقدّمه كأنه مؤكد. مفيش صور ولا فيديو ولا مقاطع، نص بس.</p>
     <p><strong>وزرار اللقطة؟</strong> جنب كل إفيه زرار «شوف اللقطة» بيفتح يوتيوب على جملة الإفيه واسم الفنان، عشان توصلك للّقطة نفسها. ولو اللقطة نفسها معروف لينكها بنحطّه مباشر. مفيش مقاطع أو صور مدمجة في الموقع، نص بس.</p>
+    <p>اضغط على اسم أي فنان أو على اسم العمل نفسه، هيطلعلك كارت بتفاصيله ولينك صفحته على ويكيبيديا لو موجودة.</p>
     <p>اضغط على اسم أي فنان هيطلعلك كارت صغير بنبذة عنه وسنة ميلاده، ولينك لصفحته على ويكيبيديا العربية لو موجودة.</p>
     <p>كل فنان متحط في العصر اللي اشتهر فيه، والعصور مرتّبة من الأقدم للأحدث.</p>
     <p>من المصادر اللي اتعمَل عليها: <a href="https://lite.almasryalyoum.com/lists/82360/" rel="nofollow noopener" target="_blank">المصري لايت</a> · <a href="https://www.filfan.com/galleries/19201" rel="nofollow noopener" target="_blank">في الفن</a> · <a href="https://gate.ahram.org.eg/News/4294326.aspx" rel="nofollow noopener" target="_blank">بوابة الأهرام</a> · <a href="https://www.elwatannews.com/news/details/2490030" rel="nofollow noopener" target="_blank">الوطن</a> · <a href="https://darelhilal.com/News/798401.aspx" rel="nofollow noopener" target="_blank">دار الهلال</a> · <a href="https://www.sayidaty.net/node/1224001" rel="nofollow noopener" target="_blank">سيدتي</a></p>
@@ -82,6 +83,22 @@
       <button class="btn pri" id="artFilter" type="button" data-go="">شوف إفيهاته</button>
       <a class="btn" id="artWiki" href="#" target="_blank" rel="noopener noreferrer" hidden>ويكيبيديا ↗</a>
       <a class="btn" id="artPage" href="./">صفحة الفنان كاملة ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="workModal" hidden role="dialog" aria-modal="true" aria-labelledby="wkName">
+  <div class="sheet work">
+    <div class="head">
+      <h3 id="wkName">—</h3>
+      <button class="close" type="button" data-wkclose aria-label="إغلاق">×</button>
+    </div>
+    <p class="artmeta" id="wkMeta"></p>
+    <p class="wkrow" id="wkDir" hidden></p>
+    <p class="wkrow" id="wkCast" hidden></p>
+    <div class="acts">
+      <a class="btn" id="wkWiki" href="#" target="_blank" rel="noopener noreferrer" hidden>ويكيبيديا ↗</a>
+      <a class="btn yt" id="wkWatch" href="#" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
     </div>
   </div>
 </div>
