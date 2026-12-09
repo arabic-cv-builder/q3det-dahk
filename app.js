@@ -41,6 +41,14 @@
     if (j.att) return "منسوبة";
     return j.s + (j.y ? " — " + j.y : "");
   }
+  /* لينك اللقطة: فيديو متأكدين منه لو موجود، وإلا بحث يوتيوب بالجملة واسم الفنان */
+  function ytLink(j) {
+    if (j.v) return "https://www.youtube.com/watch?v=" + j.v;
+    var line = String(j.q).split("\n")[0];
+    if (line.length > 80) line = line.slice(0, 80);
+    var q = artistOf(j).name + " " + line;
+    return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  }
   function countBy(fn) {
     var m = {};
     JOKES.forEach(function (j) { var k = fn(j); if (k) m[k] = (m[k] || 0) + 1; });
@@ -100,12 +108,14 @@
       ? '<span class="tag att">منسوبة</span><span>مش لاقيين العمل اللي اتقالت فيه</span>'
       : '<span class="tag">' + esc(j.s) + '</span>' + (j.y ? '<span class="yr">' + j.y + '</span>' : '');
     return '<article class="card" id="j' + i + '" style="--c:' + e.color + '">' +
-      '<div class="who"><span class="dot"></span>' + esc(a.name) + '</div>' +
+      '<button class="who" type="button" data-artinfo="' + a.id + '" title="نبذة عن ' + esc(a.name) + '">' +
+        '<span class="dot"></span>' + esc(a.name) + '<span class="info">i</span></button>' +
       (j.c ? '<p class="ctx">' + esc(j.c) + '</p>' : '') +
       '<p class="quote">' + esc(j.q).replace(/\n/g, "<br>") + '</p>' +
       '<div class="meta">' + meta + '</div>' +
       '<div class="acts">' +
         '<button class="btn pri grow" data-share="' + i + '">شارك الإفيه</button>' +
+        '<a class="btn yt" href="' + esc(ytLink(j)) + '" target="_blank" rel="noopener noreferrer">شوف اللقطة</a>' +
         '<button class="btn" data-copy="' + i + '">انسخ</button>' +
       '</div></article>';
   }
@@ -217,6 +227,7 @@
     var j = JOKES[i];
     drawCard(j);
     $("modalTitle").textContent = artistOf(j).name;
+    $("modalYt").href = ytLink(j);
     $("modal").hidden = false;
     document.body.style.overflow = "hidden";
     $("btnShareNative").hidden = !(navigator.canShare);
@@ -269,6 +280,30 @@
     }, "image/png");
   }
 
+  /* ---------- كارت الفنان ---------- */
+  function wikiUrl(a) {
+    return "https://ar.wikipedia.org/wiki/" + encodeURIComponent(String(a.wiki).replace(/ /g, "_"));
+  }
+  function openArtist(id) {
+    var a = artById[id];
+    if (!a) return;
+    var e = eraById[a.era] || ERAS[0];
+    $("artName").textContent = a.name;
+    $("artMeta").textContent = (a.born ? "اتولد سنة " + a.born + " · " : "") +
+      e.name + " (" + e.years + ") · " + (perArtist[a.id] || 0) + " إفيه";
+    $("artBio").textContent = a.bio || "";
+    var w = $("artWiki");
+    if (a.wiki) { w.href = wikiUrl(a); w.hidden = false; }
+    else { w.hidden = true; w.removeAttribute("href"); }
+    $("artFilter").setAttribute("data-go", a.id);
+    $("artistModal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeArtist() {
+    $("artistModal").hidden = true;
+    document.body.style.overflow = "";
+  }
+
   /* ---------- أحداث ---------- */
   eraChips.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-era]"); if (!b) return;
@@ -295,8 +330,10 @@
   });
 
   list.addEventListener("click", function (ev) {
-    var s = ev.target.closest("[data-share]"), c = ev.target.closest("[data-copy]");
-    if (s) { openShare(+s.getAttribute("data-share")); }
+    var w = ev.target.closest("[data-artinfo]"),
+        s = ev.target.closest("[data-share]"), c = ev.target.closest("[data-copy]");
+    if (w) { openArtist(w.getAttribute("data-artinfo")); }
+    else if (s) { openShare(+s.getAttribute("data-share")); }
     else if (c) { copyText(jokeText(JOKES[+c.getAttribute("data-copy")]), "الإفيه اتنسخ"); }
   });
 
@@ -316,6 +353,17 @@
   $("modal").addEventListener("click", function (ev) {
     if (ev.target === $("modal") || ev.target.closest("[data-close]")) closeShare();
   });
+  $("artistModal").addEventListener("click", function (ev) {
+    if (ev.target === $("artistModal") || ev.target.closest("[data-artclose]")) { closeArtist(); return; }
+    var g = ev.target.closest("[data-go]");
+    if (g) {
+      var ar = artById[g.getAttribute("data-go")];
+      if (!ar) return;
+      state.era = ar.era; state.artist = ar.id; state.q = ""; qInput.value = "";
+      closeArtist(); render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
   $("btnDownload").addEventListener("click", download);
   $("btnShareNative").addEventListener("click", shareNative);
   $("btnCopyText").addEventListener("click", function () {
@@ -330,6 +378,7 @@
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" && !$("modal").hidden) closeShare();
+    if (ev.key === "Escape" && !$("artistModal").hidden) closeArtist();
     if (ev.key === "/" && document.activeElement !== qInput) { ev.preventDefault(); qInput.focus(); }
   });
 
