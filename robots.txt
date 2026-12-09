@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arabic-cv-builder.github.io/q3det-dahk/sitemap.xml
