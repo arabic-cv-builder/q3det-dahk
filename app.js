@@ -168,7 +168,8 @@
   /* ---------- شرائح الفنانين ---------- */
   function renderArtists() {
     var html = "";
-    var n = state.era === "all" ? JOKES.length : (perEra[state.era] || 0);
+    var n = state.era === "all" ? ARTISTS.length
+      : ARTISTS.filter(function (a) { return a.era === state.era; }).length;
     html += '<button class="chip" data-artist="all" aria-pressed="' + (state.artist === "all") +
       '">كل الفنانين<span>' + n + '</span></button>';
     ARTISTS.forEach(function (a) {
