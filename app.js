@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var ERAS = window.ERAS, ARTISTS = window.ARTISTS, JOKES = window.JOKES;
+  var ERAS = window.ERAS, ARTISTS = window.ARTISTS, JOKES = window.JOKES, WORKS = window.WORKS || {};
   var eraById = {}, artById = {};
   ERAS.forEach(function (e) { eraById[e.id] = e; });
   ARTISTS.forEach(function (a) { artById[a.id] = a; });
@@ -185,7 +185,10 @@
     var a = artistOf(j), e = eraById[a.era] || ERAS[0];
     var meta = j.att
       ? '<span class="tag att">منسوبة</span><span>مش لاقيين العمل اللي اتقالت فيه</span>'
-      : '<span class="tag">' + esc(j.s) + '</span>' + (j.y ? '<span class="yr">' + j.y + '</span>' : '');
+      : (WORKS[j.s]
+          ? '<button class="tag wtag" type="button" data-work="' + esc(j.s) + '" title="تفاصيل العمل">' + esc(j.s) + '<span class="info">i</span></button>'
+          : '<span class="tag">' + esc(j.s) + '</span>') +
+        (j.y ? '<span class="yr">' + j.y + '</span>' : '');
     return '<article class="card" id="j' + i + '" style="--c:' + e.color + '">' +
       '<button class="who" type="button" data-artinfo="' + a.id + '" title="نبذة عن ' + esc(a.name) + '">' +
         '<span class="dot"></span>' + esc(a.name) + '<span class="info">i</span></button>' +
@@ -397,6 +400,46 @@
     document.body.style.overflow = "";
   }
 
+  /* ---------- كارت العمل ---------- */
+  function workTitle(s) {
+    var m = /«([^»]+)»/.exec(String(s || ""));
+    return m ? m[1] : String(s || "");
+  }
+  function openWork(s) {
+    var w = WORKS[s] || {}, list = [];
+    JOKES.forEach(function (j) { if (j.s === s) list.push(j); });
+    var withV = null;
+    list.forEach(function (j) { if (!withV && j.v) withV = j; });
+    $("wkName").textContent = workTitle(s);
+    var bits = [];
+    if (w.type) bits.push(w.type);
+    if (w.year) bits.push("سنة " + w.year);
+    bits.push(list.length + " إفيه في الموقع");
+    $("wkMeta").textContent = bits.join(" · ");
+    if (w.dir) { $("wkDir").hidden = false; $("wkDir").textContent = "المخرج: " + w.dir; } else { $("wkDir").hidden = true; }
+    if (w.cast && w.cast.length) {
+      $("wkCast").hidden = false;
+      $("wkCast").textContent = "أشهر ممثلينه: " + w.cast.join(" · ");
+    } else { $("wkCast").hidden = true; }
+    var wl = $("wkWiki");
+    if (w.wiki) {
+      wl.href = "https://ar.wikipedia.org/wiki/" + encodeURIComponent(String(w.wiki).replace(/ /g, "_"));
+      wl.hidden = false;
+    } else { wl.hidden = true; wl.removeAttribute("href"); }
+    var wa = $("wkWatch");
+    if (withV) { wa.href = "https://www.youtube.com/watch?v=" + withV.v; wa.textContent = "شوف العمل على يوتيوب ↗"; }
+    else {
+      wa.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(workTitle(s));
+      wa.textContent = "دوّر على العمل على يوتيوب ↗";
+    }
+    $("workModal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeWork() {
+    $("workModal").hidden = true;
+    document.body.style.overflow = "";
+  }
+
   /* ---------- أحداث ---------- */
   eraChips.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-era]"); if (!b) return;
@@ -427,6 +470,8 @@
     if (ev.target.closest("a.wa")) { bump("hit", "shares", "cShares"); }
     var vb = ev.target.closest("[data-vote]");
     if (vb) { doVote(+vb.getAttribute("data-vote"), vb); return; }
+    var wk = ev.target.closest("[data-work]");
+    if (wk) { openWork(wk.getAttribute("data-work")); return; }
     var w = ev.target.closest("[data-artinfo]"),
         s = ev.target.closest("[data-share]"), c = ev.target.closest("[data-copy]");
     if (w) { openArtist(w.getAttribute("data-artinfo")); }
@@ -449,6 +494,9 @@
 
   $("modal").addEventListener("click", function (ev) {
     if (ev.target === $("modal") || ev.target.closest("[data-close]")) closeShare();
+  });
+  $("workModal").addEventListener("click", function (ev) {
+    if (ev.target === $("workModal") || ev.target.closest("[data-wkclose]")) closeWork();
   });
   $("artistModal").addEventListener("click", function (ev) {
     if (ev.target === $("artistModal") || ev.target.closest("[data-artclose]")) { closeArtist(); return; }
@@ -477,6 +525,7 @@
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" && !$("modal").hidden) closeShare();
     if (ev.key === "Escape" && !$("artistModal").hidden) closeArtist();
+    if (ev.key === "Escape" && !$("workModal").hidden) closeWork();
     if (ev.key === "/" && document.activeElement !== qInput) { ev.preventDefault(); qInput.focus(); }
   });
 
