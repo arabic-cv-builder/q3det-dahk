@@ -41,13 +41,29 @@
     if (j.att) return "منسوبة";
     return j.s + (j.y ? " — " + j.y : "");
   }
-  /* لينك اللقطة: فيديو متأكدين منه لو موجود، وإلا بحث يوتيوب بالجملة واسم الفنان */
-  function ytLink(j) {
-    if (j.v) return "https://www.youtube.com/watch?v=" + j.v;
+  /* تلات حالات: لقطة متأكدة بتوقيت/مقطع، عمل كامل متأكد، ولا لسه بندوّر */
+  function clipUrl(j) { return j.clip ? "https://www.youtube.com/watch?v=" + j.clip : ""; }
+  function workUrl(j) { return j.v ? "https://www.youtube.com/watch?v=" + j.v : ""; }
+  function searchUrl(j) {
     var line = String(j.q).split("\n")[0];
     if (line.length > 80) line = line.slice(0, 80);
-    var q = artistOf(j).name + " " + line;
-    return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+    return "https://www.youtube.com/results?search_query=" + encodeURIComponent(artistOf(j).name + " " + line);
+  }
+  function ytLink(j) { return clipUrl(j) || workUrl(j) || searchUrl(j); }
+  function ytActs(j) {
+    var c = clipUrl(j), w = workUrl(j);
+    var t = ' target="_blank" rel="noopener noreferrer">';
+    if (c) return '<a class="btn yt clip" href="' + esc(c) + '"' + t + 'شوف اللقطة</a>' +
+                  (w ? '<a class="btn yt2" href="' + esc(w) + '"' + t + 'العمل كامل</a>' : '');
+    if (w) return '<a class="btn yt work" href="' + esc(w) + '"' + t + 'شوف العمل كامل</a>';
+    return '<a class="btn yt search" href="' + esc(searchUrl(j)) + '"' + t + 'دوّر على اللقطة</a>';
+  }
+  function stats() {
+    var c = 0, w = 0, r = 0;
+    JOKES.forEach(function (j) {
+      if (j.clip) c++; else if (j.v) w++; else r++;
+    });
+    return { clips: c, works: w, search: r };
   }
   function shareUrl(i) { return location.href.split("#")[0] + "#j" + i; }
   function waLink(j, i) {
@@ -123,6 +139,7 @@
         if (v === null) return;
         $(el).textContent = v;
         $("counters").hidden = false;
+      renderStats();
       })
       .catch(function () { /* الخدمة مش رادة */ });
   }
@@ -201,8 +218,15 @@
       '<div class="acts">' +
         '<button class="btn pri grow" data-share="' + i + '">شارك الإفيه</button>' +
         '<a class="btn wa" href="' + esc(waLink(j, i)) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
-        '<a class="btn yt" href="' + esc(ytLink(j)) + '" target="_blank" rel="noopener noreferrer">شوف اللقطة</a>' +
+        ytActs(j) +
       '</div></article>';
+  }
+
+  function renderStats() {
+    var st = stats(), el = $("stats");
+    if (!el) return;
+    el.innerHTML = "الإفيهات: <b>" + JOKES.length + "</b> · لقطات متأكدة: <b>" + st.clips +
+      "</b> · أعمال كاملة متأكدة: <b>" + st.works + "</b> · لسه بندوّر: <b>" + st.search + "</b>";
   }
 
   function render() {
@@ -321,6 +345,8 @@
     drawCard(j);
     $("modalTitle").textContent = artistOf(j).name;
     $("modalYt").href = ytLink(j);
+    $("modalYt").textContent = clipUrl(j) ? "شوف اللقطة على يوتيوب ↗"
+      : workUrl(j) ? "شوف العمل كامل على يوتيوب ↗" : "دوّر على اللقطة على يوتيوب ↗";
     $("modal").hidden = false;
     document.body.style.overflow = "hidden";
     $("btnShareNative").hidden = !(navigator.canShare);
@@ -555,6 +581,7 @@
   var seen = false;
   try { seen = !!sessionStorage.getItem("qd_v"); if (!seen) sessionStorage.setItem("qd_v", "1"); } catch (e) {}
   bump(seen ? "get" : "hit", "visits", "cVisits");
+  renderStats();
   bump("get", "shares", "cShares");
   bump("get", "clicks", "cClicks");
 
